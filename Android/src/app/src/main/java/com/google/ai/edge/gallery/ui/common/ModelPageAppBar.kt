@@ -17,6 +17,7 @@
 package com.google.ai.edge.gallery.ui.common
 
 import android.os.Bundle
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,9 +56,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ai.edge.gallery.BuildConfig
-import com.google.ai.edge.gallery.GalleryEvent
 import com.google.ai.edge.gallery.R
-import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.customtasks.agentchat.agentSkillTopK
 import com.google.ai.edge.gallery.customtasks.agentchat.agentSkillTopKAdjusted
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models.xrTeacherTopK
@@ -71,7 +70,6 @@ import com.google.ai.edge.gallery.data.ModelDownloadStatusType
 import com.google.ai.edge.gallery.data.ModelUtils
 import com.google.ai.edge.gallery.data.Task
 import com.google.ai.edge.gallery.data.convertValueToTargetType
-import com.google.ai.edge.gallery.firebaseAnalytics
 import com.google.ai.edge.gallery.ui.modelmanager.ModelManagerViewModel
 import com.google.ai.edge.gallery.ui.modelmanager.buildAudioTabUiState
 import com.google.ai.edge.gallery.ui.modelmanager.createAudioTabActions
@@ -294,12 +292,10 @@ fun ModelPageAppBar(
     AudioConfigOnboardingTooltip(
       anchorBounds = currentConfigButtonBounds,
       onGotIt = {
-        logButtonClick("audio_config_onboarding_got_it", capabilityName = task.id)
         showAudioConfigOnboarding = false
         modelManagerViewModel.dismissAudioConfigOnboardingPermanently()
       },
       onSpotlightClick = {
-        logButtonClick("audio_config_onboarding_spotlight", capabilityName = task.id)
         showAudioConfigOnboarding = false
         modelManagerViewModel.dismissAudioConfigOnboardingPermanently()
         showConfigDialog = true
@@ -458,10 +454,13 @@ fun TaskConfigDialog(
             valueType = config.valueType,
           )
         val newValue =
+          try {
           convertValueToTargetType(
             value = curConfigValues[key] ?: config.defaultValue,
             valueType = config.valueType,
-          )
+          )} catch (e: Exception) {
+            Log.d("settings_error", "key: $key, valueType: $config.valueType")
+          }
         if (oldValue != newValue) {
           same = false
           if (config.key != ConfigKeys.ENABLE_AUTO_CONTEXT_COMPACT) {
@@ -477,17 +476,7 @@ fun TaskConfigDialog(
       }
       val systemPromptChanged = newSystemPrompt != oldSystemPrompt
 
-      if (modelConfigChanged || systemPromptChanged) {
-        firebaseAnalytics?.logEvent(
-          GalleryEvent.MODEL_CONFIG_CHANGE.id,
-          Bundle().apply {
-            putString("model_id", model.name)
-            putString("capability_name", task.id)
-            putString("model_version", model.downloadInfo.version)
-            putString("app_version", BuildConfig.VERSION_NAME)
-          },
-        )
-      }
+
 
       if (same) {
         if (systemPromptChanged) {

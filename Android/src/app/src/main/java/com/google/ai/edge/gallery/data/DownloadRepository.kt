@@ -43,11 +43,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkQuery
 import com.google.ai.edge.gallery.AppLifecycleProvider
-import com.google.ai.edge.gallery.GalleryAnalytics.logGalleryEvent
-import com.google.ai.edge.gallery.GalleryEvent
 import com.google.ai.edge.gallery.R
-import com.google.ai.edge.gallery.analytics.DeepLinkAnalytics
-import com.google.ai.edge.gallery.analytics.ModelDownloadAnalytics.analyticsModelType
 import com.google.ai.edge.gallery.worker.DownloadWorker
 import java.time.Clock
 import java.util.UUID
@@ -134,7 +130,7 @@ interface DownloadRepository {
 class DefaultDownloadRepository(
   private val context: Context,
   private val lifecycleProvider: AppLifecycleProvider,
-  private val logAnalyticsEvent: (name: String, params: Bundle) -> Unit = ::logGalleryEvent,
+//  private val logAnalyticsEvent: (name: String, params: Bundle) -> Unit = ::logGalleryEvent,
   private val clock: Clock = Clock.systemUTC(),
   private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : DownloadRepository {
@@ -423,7 +419,7 @@ class DefaultDownloadRepository(
     if (errorType != null) {
       params.putString("error_type", errorType)
     }
-    logModelDownload(params)
+ //   logModelDownload(params)
     downloadStartTimeSharedPreferences.edit { remove(startTimeKey) }
   }
 
@@ -440,10 +436,7 @@ class DefaultDownloadRepository(
     source: OssModelImportLogger.Source? = null,
   ): Bundle =
     Bundle().apply {
-      val loggedModelId = model?.let(DeepLinkAnalytics::analyticsModelId) ?: modelName
       putString("event_type", eventType)
-      putString("model_id", loggedModelId)
-      model?.let { putString("model_type", analyticsModelType(it).id) }
       if (source != null) {
         putString("source", source.paramValue)
       }
@@ -454,8 +447,7 @@ class DefaultDownloadRepository(
     @Suppress("DEPRECATION")
     val paramsText =
       params.keySet().sorted().joinToString(", ") { key -> "$key=${params.get(key)}" }
-    Log.d(TAG, "Analytics: ${GalleryEvent.MODEL_DOWNLOAD.id}, $paramsText")
-    logAnalyticsEvent(GalleryEvent.MODEL_DOWNLOAD.id, params)
+//  logAnalyticsEvent(GalleryEvent.MODEL_DOWNLOAD.id, params)
   }
 
   override fun cancelDownloadExtraDataFiles(model: Model) {
@@ -599,7 +591,6 @@ class DefaultDownloadRepository(
     val liveData = workManager.getWorkInfoByIdLiveData(workerId)
     val observer =
       object : Observer<WorkInfo?> {
-
         override fun onChanged(value: WorkInfo?) {
           val workInfo = value
           if (workerId in endedWorkerIds) {

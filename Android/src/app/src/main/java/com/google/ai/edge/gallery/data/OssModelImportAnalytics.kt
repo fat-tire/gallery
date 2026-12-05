@@ -18,8 +18,6 @@ package com.google.ai.edge.gallery.data
 
 import android.os.Bundle
 import android.util.Log
-import com.google.ai.edge.gallery.GalleryEvent
-import com.google.ai.edge.gallery.firebaseAnalytics
 import javax.inject.Inject
 
 private const val TAG = "AGOssModelImportAnalytics"
@@ -181,11 +179,8 @@ open class OssModelImportLogger @Inject constructor() {
           putString("error_type", errorType.paramValue)
         }
       }
-    Log.d(TAG, "Analytics: ${GalleryEvent.OSS_MODEL_IMPORT.id}, $bundle")
-    sendEvent(GalleryEvent.OSS_MODEL_IMPORT.id, bundle)
   }
 
   protected open fun sendEvent(name: String, params: Bundle) {
-    firebaseAnalytics?.logEvent(name, params)
   }
 }

@@ -81,7 +81,6 @@ import com.google.ai.edge.gallery.data.resetInitialization
 import com.google.ai.edge.gallery.data.supplementary.SpeechSelectionUseCase
 import com.google.ai.edge.gallery.data.supplementary.SupplementarySpeechModelRepository
 import com.google.ai.edge.gallery.di.IoDispatcher
-import com.google.ai.edge.gallery.firebaseAnalytics
 import com.google.ai.edge.gallery.huggingface.HfUrlInfo
 import com.google.ai.edge.gallery.huggingface.HuggingFaceApiClient
 import com.google.ai.edge.gallery.proto.AccessTokenData
@@ -192,7 +191,7 @@ internal fun isDownloadProgressUpdate(
   status: ModelDownloadStatus,
 ): Boolean =
   status.status == ModelDownloadStatusType.IN_PROGRESS &&
-    previous?.status == ModelDownloadStatusType.IN_PROGRESS
+          previous?.status == ModelDownloadStatusType.IN_PROGRESS
 
 /**
  * Returns this status, read from the files on disk, with the reason [previous] gave for pausing the
@@ -354,8 +353,7 @@ constructor(
   /** Whether the device is connected, and on mobile data, which downloads ask about first. */
   private val networkStateProvider: NetworkStateProvider = DefaultNetworkStateProvider(context),
 ) :
-  ViewModel()
-{
+  ViewModel() {
   constructor(
     downloadRepository: DownloadRepository,
     dataStoreRepository: DataStoreRepository,
@@ -493,10 +491,12 @@ constructor(
   private val storageManager = DownloadStorageManager(context, modelsDir)
 
   /** Local test allowlist; see [MODEL_ALLOWLIST_TEST_FILE_PATH]. Overridden in tests. */
-  @VisibleForTesting internal var localTestAllowlistFile = File(MODEL_ALLOWLIST_TEST_FILE_PATH)
+  @VisibleForTesting
+  internal var localTestAllowlistFile = File(MODEL_ALLOWLIST_TEST_FILE_PATH)
 
   /** Dispatcher that [loadModelAllowlist] runs on. Overridden in tests to load synchronously. */
-  @VisibleForTesting internal var allowlistLoadingDispatcher: CoroutineDispatcher = Dispatchers.IO
+  @VisibleForTesting
+  internal var allowlistLoadingDispatcher: CoroutineDispatcher = Dispatchers.IO
 
   /**
    * The provider of device identity matched against device-requirement sets. Overridden in tests.
@@ -539,11 +539,13 @@ constructor(
     )
 
   internal val _audioConfigOnboardingDismissedInSession = MutableStateFlow(false)
+
   /** Whether the Audio Config onboarding tooltip has been dismissed during this app session. */
   val audioConfigOnboardingDismissedInSession: StateFlow<Boolean> =
     _audioConfigOnboardingDismissedInSession.asStateFlow()
 
   internal val _audioConfigOnboardingPromoViewed = MutableStateFlow<Boolean?>(null)
+
   /**
    * Whether the persistent Audio Config onboarding promo ID has been marked as viewed in
    * [DataStoreRepository], or `null` while the initial read on [ioDispatcher] is pending.
@@ -751,7 +753,7 @@ constructor(
   open fun getAllDownloadedModels(): List<Model> {
     return getAllModels().filter {
       uiState.value.modelDownloadStatus[it.name]?.status == ModelDownloadStatusType.SUCCEEDED &&
-        it.isLlm
+              it.isLlm
     }
   }
 
@@ -1008,7 +1010,8 @@ constructor(
    * Returns the message to show when downloads can't start because the device isn't connected to
    * the internet, or `null` if it is.
    */
-  @MainThread open fun noConnectionMessage(): String? = downloadPlanner.noConnectionMessage()
+  @MainThread
+  open fun noConnectionMessage(): String? = downloadPlanner.noConnectionMessage()
 
   open fun cancelDownloadModel(model: Model) {
     val downloader =
@@ -1106,16 +1109,16 @@ constructor(
     val downloader = downloaders[model.backendSpec.runtimeType] ?: return null
     val status =
       try {
-          downloader.queryStatus(model)
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: Exception) {
-          Log.w(TAG, "Failed to query the status of model '${model.name}'", e)
-          ModelDownloadStatus(
-            status = ModelDownloadStatusType.FAILED,
-            errorMessage = e.localizedMessage.orEmpty(),
-          )
-        }
+        downloader.queryStatus(model)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Log.w(TAG, "Failed to query the status of model '${model.name}'", e)
+        ModelDownloadStatus(
+          status = ModelDownloadStatusType.FAILED,
+          errorMessage = e.localizedMessage.orEmpty(),
+        )
+      }
         .keepingPauseReason(previous = uiState.value.modelDownloadStatus[model.name])
     setDownloadStatus(curModel = model, status = status)
     return status
@@ -1301,8 +1304,8 @@ constructor(
     for (targetVariant in family) {
       if (
         targetVariant.name != sourceModel.name &&
-          (uiState.value.modelDownloadStatus[targetVariant.name]?.status ==
-            ModelDownloadStatusType.SUCCEEDED || targetVariant.name == model.name)
+        (uiState.value.modelDownloadStatus[targetVariant.name]?.status ==
+                ModelDownloadStatusType.SUCCEEDED || targetVariant.name == model.name)
       ) {
         storageManager.copyExtraDataFiles(sourceModel = sourceModel, targetVariant = targetVariant)
       }
@@ -1463,7 +1466,7 @@ constructor(
     val family = getModelFamily(model)
     val remainingDownloadedVariants = family.filter {
       it.name != model.name &&
-        uiState.value.modelDownloadStatus[it.name]?.status == ModelDownloadStatusType.SUCCEEDED
+              uiState.value.modelDownloadStatus[it.name]?.status == ModelDownloadStatusType.SUCCEEDED
     }
 
     if (remainingDownloadedVariants.isNotEmpty() && !model.downloadInfo.imported) {
@@ -1597,11 +1600,13 @@ constructor(
             }
             onDone()
           }
+
           error.isNotEmpty() -> {
             model.markInitializationFailed(error)
             Log.d(TAG, "Model '${model.name}' failed to initialize")
             onError(error)
           }
+
           else -> {
             model.markInitialized(null)
           }
@@ -1735,10 +1740,10 @@ constructor(
     // A download that ended without an auth error leaves nothing to ask the user about.
     if (
       status.authError == null &&
-        (status.status == ModelDownloadStatusType.SUCCEEDED ||
-          status.status == ModelDownloadStatusType.FAILED ||
-          status.status == ModelDownloadStatusType.PARTIALLY_DOWNLOADED ||
-          status.status == ModelDownloadStatusType.NOT_DOWNLOADED)
+      (status.status == ModelDownloadStatusType.SUCCEEDED ||
+              status.status == ModelDownloadStatusType.FAILED ||
+              status.status == ModelDownloadStatusType.PARTIALLY_DOWNLOADED ||
+              status.status == ModelDownloadStatusType.NOT_DOWNLOADED)
     ) {
       userStartedDownloads.remove(curModel.name)
     }
@@ -1746,8 +1751,8 @@ constructor(
     // Delete downloaded file if status is failed or not_downloaded.
     if (
       curModel.downloadsViaRepository &&
-        (status.status == ModelDownloadStatusType.FAILED ||
-          status.status == ModelDownloadStatusType.NOT_DOWNLOADED)
+      (status.status == ModelDownloadStatusType.FAILED ||
+              status.status == ModelDownloadStatusType.NOT_DOWNLOADED)
     ) {
       storageManager.deleteFileFromModelsDir(curModel.downloadInfo.downloadFileName)
     }
@@ -1757,8 +1762,8 @@ constructor(
       val family = getModelFamily(curModel)
       if (
         (isDownloadOptionalComponentsEnabled(curModel.name) &&
-          curModel.downloadInfo.extraDataFiles.isNotEmpty()) ||
-          family.any { storageManager.isExtraDataPresentOnDisk(it) }
+                curModel.downloadInfo.extraDataFiles.isNotEmpty()) ||
+        family.any { storageManager.isExtraDataPresentOnDisk(it) }
       ) {
         val succeededStatus = ModelDownloadStatus(status = ModelDownloadStatusType.SUCCEEDED)
         for (m in family) {
@@ -1775,8 +1780,9 @@ constructor(
             discoveredBytes = status.totalBytes,
           )
         }
+
         status.status == ModelDownloadStatusType.SUCCEEDED &&
-          hasUnknownImportedModelSize(curModel.name) -> {
+                hasUnknownImportedModelSize(curModel.name) -> {
           val modelPath = curModel.getPath(context = context)
           viewModelScope.launch {
             val onDiskBytes = withContext(ioDispatcher) { File(modelPath).length() }
@@ -1815,7 +1821,7 @@ constructor(
   private fun hasUnknownImportedModelSize(modelName: String): Boolean {
     val state = _uiState.value
     return state.tasks.any { task -> task.models.any { it.hasUnknownImportedSize(modelName) } } ||
-      state.selectedModel.hasUnknownImportedSize(modelName)
+            state.selectedModel.hasUnknownImportedSize(modelName)
   }
 
   /**
@@ -1832,7 +1838,7 @@ constructor(
       for (candidate in task.models) {
         if (
           candidate.hasUnknownImportedSize(modelName) &&
-            candidate.downloadInfo.updateDiscoveredSize(discoveredBytes)
+          candidate.downloadInfo.updateDiscoveredSize(discoveredBytes)
         ) {
           taskChanged = true
           updatedAnyModel = true
@@ -1845,7 +1851,7 @@ constructor(
 
     if (
       currentState.selectedModel.hasUnknownImportedSize(modelName) &&
-        currentState.selectedModel.downloadInfo.updateDiscoveredSize(discoveredBytes)
+      currentState.selectedModel.downloadInfo.updateDiscoveredSize(discoveredBytes)
     ) {
       updatedAnyModel = true
     }
@@ -1908,31 +1914,9 @@ constructor(
     dataStoreRepository.saveTheme(theme = theme)
   }
 
-  /**
-   * Retrieves whether Firebase Analytics collection is currently enabled.
-   *
-   * @return `true` if enabled or not explicitly disabled in settings; `false` if disabled.
-   */
-  fun readFirebaseAnalytics(): Boolean {
-    return dataStoreRepository.readFirebaseAnalytics()
-  }
-
-  /**
-   * Updates the user preference for Firebase Analytics data collection right away.
-   *
-   * Persists the setting to on-disk DataStore
-   * (`dataStoreRepository.saveFirebaseAnalytics(enabled)`) and dynamically updates the live
-   * Firebase SDK state via `firebaseAnalytics?.setAnalyticsCollectionEnabled(enabled)`.
-   *
-   * @param enabled `true` to enable diagnostic/analytics gathering; `false` to disable.
-   */
-  fun saveFirebaseAnalytics(enabled: Boolean) {
-    dataStoreRepository.saveFirebaseAnalytics(enabled = enabled)
-    firebaseAnalytics?.setAnalyticsCollectionEnabled(enabled)
-  }
-
   internal val _supportedAsrEngines =
     MutableStateFlow<Set<AsrEngineType>>(AsrEngineType.entries.toSet())
+
   /**
    * Set of [AsrEngineType] backends that can be selected now: the system recognizer and the engines
    * whose model is ready (see [SpeechSelectionUseCase.selectableAsrEngineTypes]).
@@ -1977,7 +1961,7 @@ constructor(
     importedModels.removeAll { existing ->
       val sameUrl =
         incomingCanonicalUrl.isNotEmpty() &&
-          HfUrlInfo.canonicalizeModelUrl(existing.url) == incomingCanonicalUrl
+                HfUrlInfo.canonicalizeModelUrl(existing.url) == incomingCanonicalUrl
       val sameFile = existing.fileName == info.fileName
       if (sameUrl || sameFile) {
         Log.d(TAG, "duplicated imported model found in data store. Replacing ${existing.fileName}")
@@ -2193,20 +2177,21 @@ constructor(
       // A token stored since the refused attempt (e.g. the user signed in while downloading another
       // model) may have access, so try it before asking the user to sign in again.
       authError == DownloadAuthError.NEEDS_SIGN_IN &&
-        storedToken != null &&
-        storedToken != model.downloadInfo.accessToken ->
+              storedToken != null &&
+              storedToken != model.downloadInfo.accessToken ->
         DownloadClickAction.Download(accessToken = storedToken)
+
       else -> DownloadClickAction.ResolveAuth(authError = authError)
     }
   }
 
   fun getAuthorizationRequest(): AuthorizationRequest {
     return AuthorizationRequest.Builder(
-        ProjectConfig.authServiceConfig,
-        ProjectConfig.clientId,
-        ResponseTypeValues.CODE,
-        ProjectConfig.redirectUri.toUri(),
-      )
+      ProjectConfig.authServiceConfig,
+      ProjectConfig.clientId,
+      ResponseTypeValues.CODE,
+      ProjectConfig.redirectUri.toUri(),
+    )
       .setScope("read-repos")
       .build()
   }
@@ -2230,9 +2215,8 @@ constructor(
       response?.authorizationCode != null -> {
         // Authorization successful, exchange the code for tokens
         var errorMessage: String? = null
-        authService.performTokenRequest(response.createTokenExchangeRequest()) {
-          tokenResponse,
-          tokenEx ->
+        authService.performTokenRequest(response.createTokenExchangeRequest()) { tokenResponse,
+                                                                                 tokenEx ->
           when {
             tokenResponse != null -> {
               val accessToken = tokenResponse.accessToken
@@ -2242,12 +2226,15 @@ constructor(
                 accessToken == null -> {
                   errorMessage = "Empty access token"
                 }
+
                 refreshToken == null -> {
                   errorMessage = "Empty refresh token"
                 }
+
                 expiresAt == null -> {
                   errorMessage = "Empty expiration time"
                 }
+
                 else -> {
                   // Token exchange successful. Store the tokens securely
                   Log.d(TAG, "Token exchange successful. Storing tokens...")
@@ -2261,9 +2248,11 @@ constructor(
                 }
               }
             }
+
             tokenEx != null -> {
               errorMessage = "Token exchange failed: ${tokenEx.message}"
             }
+
             else -> {
               errorMessage = "Token exchange failed"
             }
@@ -2356,10 +2345,10 @@ constructor(
         }
 
         for (resumable in
-          downloadPlanner.autoResumablePartialModels(
-            pendingDownloads = pendingDownloads,
-            supplementaryModels = _supplementaryModels,
-          )) {
+        downloadPlanner.autoResumablePartialModels(
+          pendingDownloads = pendingDownloads,
+          supplementaryModels = _supplementaryModels,
+        )) {
           val task = resumable.task
           val model = resumable.model
           if (
@@ -2430,6 +2419,15 @@ constructor(
     }
   }
 
+
+  fun saveRepoName(repoName: String) {
+    dataStoreRepository.saveRepoName(repoName)
+  }
+
+  fun getRepoName(): String {
+    return dataStoreRepository.getRepoName()
+  }
+
   fun loadModelAllowlist() {
     _uiState.update { it.copy(loadingModelAllowlist = true, loadingModelAllowlistError = "") }
 
@@ -2494,7 +2492,7 @@ constructor(
             Log.d(
               TAG,
               "Ignoring model '${allowedModel.name}' because device '${device.model}' (SOC" +
-                " '${device.soc}') is not in device-requirement set '$requiredSet'",
+                      " '${device.soc}') is not in device-requirement set '$requiredSet'",
             )
             continue
           }
@@ -2572,8 +2570,8 @@ constructor(
         Log.d(TAG, "loadModelAllowlist: Updating UI state")
         _uiState.update {
           createUiState(
-              savedLastMainModels = savedLastMainModels,
-            )
+            savedLastMainModels = savedLastMainModels,
+          )
             .copy(
               loadingModelAllowlist = false,
               tasks = curTasks,
@@ -2691,7 +2689,7 @@ constructor(
     for (model in checkedModels) {
       if (
         extraDataDownloadStatus[model.name] == null &&
-          getModelFamily(model).any { storageManager.isExtraDataPresentOnDisk(it) }
+        getModelFamily(model).any { storageManager.isExtraDataPresentOnDisk(it) }
       ) {
         extraDataDownloadStatus[model.name] =
           ModelDownloadStatus(status = ModelDownloadStatusType.SUCCEEDED)
@@ -2779,14 +2777,14 @@ constructor(
     val isForTestOnly = ModelUtils.isImportedUrlForTestOnly(info.url)
     val configs: MutableList<Config> =
       createLlmChatConfigs(
-          defaultMaxToken = llmMaxToken,
-          defaultTopK = info.llmConfig.defaultTopk,
-          defaultTopP = info.llmConfig.defaultTopp,
-          defaultTemperature = info.llmConfig.defaultTemperature,
-          accelerators = accelerators,
-          supportThinking = llmSupportThinking,
-          supportSpeculativeDecoding = llmSupportSpeculativeDecoding,
-        )
+        defaultMaxToken = llmMaxToken,
+        defaultTopK = info.llmConfig.defaultTopk,
+        defaultTopP = info.llmConfig.defaultTopp,
+        defaultTemperature = info.llmConfig.defaultTemperature,
+        accelerators = accelerators,
+        supportThinking = llmSupportThinking,
+        supportSpeculativeDecoding = llmSupportSpeculativeDecoding,
+      )
         .toMutableList()
     if (llmSupportTinyGarden && !isForTestOnly) {
       configs.add(RESET_CONVERSATION_TURN_COUNT_CONFIG)
@@ -2853,12 +2851,15 @@ constructor(
             indexA != -1 && indexB != -1 -> {
               indexA.compareTo(indexB)
             }
+
             indexA != -1 -> {
               -1
             }
+
             indexB != -1 -> {
               1
             }
+
             else -> {
               val ca = checkNotNull(categoryMap[a.id])
               val cb = checkNotNull(categoryMap[b.id])
@@ -2887,6 +2888,7 @@ constructor(
       stringRes != null -> {
         return context.getString(stringRes)
       }
+
       label != null -> {
         return label
       }
@@ -2902,8 +2904,8 @@ constructor(
     storageManager.getModelDownloadStatus(model)
 
   fun isModelDownloaded(model: Model): Boolean = storageManager.isModelDownloaded(model)
-}
 
+}
 private fun getAllowlistUrl(version: String): String {
   return "$ALLOWLIST_BASE_URL/${version}.json"
 }

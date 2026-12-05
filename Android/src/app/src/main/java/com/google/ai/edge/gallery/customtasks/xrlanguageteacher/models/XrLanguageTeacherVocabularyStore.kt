@@ -21,7 +21,9 @@ import android.util.Log
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
+import androidx.lifecycle.viewModelScope
 import com.google.ai.edge.gallery.R
+import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels.TAG
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels.XrLanguageTeacherViewModel
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels.isVocabCardSaved
 import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.viewmodels.persistLatestSessionSticker

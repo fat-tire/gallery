@@ -22,7 +22,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.ai.edge.gallery.GalleryEvent
 import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.agent.AgentRuntimeExecutor
 import com.google.ai.edge.gallery.agent.sessions.ContextCompactionOutcome
@@ -33,7 +32,6 @@ import com.google.ai.edge.gallery.common.processLlmResponse
 import com.google.ai.edge.gallery.data.Config
 import com.google.ai.edge.gallery.data.DataStoreRepository
 import com.google.ai.edge.gallery.data.Model
-import com.google.ai.edge.gallery.firebaseAnalytics
 import com.google.ai.edge.gallery.proto.ChatSessionProto
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -332,15 +330,6 @@ abstract class ChatViewModel(
         TAG,
         "Analytics: auto_compaction_enable, capability_name=$taskId, model_id=${model.name}, model_version=${model.downloadInfo.version}, entry_point=${source.value}",
       )
-      firebaseAnalytics?.logEvent(
-        GalleryEvent.AUTO_COMPACTION_ENABLE.id,
-        Bundle().apply {
-          putString("capability_name", taskId)
-          putString("model_id", model.name)
-          putString("model_version", model.downloadInfo.version)
-          putString("entry_point", source.value)
-        },
-      )
     }
     if (
       !wasEnabled &&
@@ -585,15 +574,6 @@ abstract class ChatViewModel(
         Log.d(
           TAG,
           "Analytics: context_compression, capability_name=$taskId, model_id=${model.name}, model_version=${model.downloadInfo.version}, trigger_type=${triggerType.value}, compaction_algorithm=${outcome.algorithm.value}, compaction_reason=${outcome.source.value}, chat_char_count=${outcome.sizes?.chatCharCount}, compacted_char_count=${outcome.sizes?.compactedCharCount}",
-        )
-        firebaseAnalytics?.logEvent(
-          GalleryEvent.CONTEXT_COMPRESSION.id,
-          contextCompressionEventParams(
-            taskId = taskId,
-            model = model,
-            triggerType = triggerType,
-            outcome = outcome,
-          ),
         )
         addMessage(
           model = model,

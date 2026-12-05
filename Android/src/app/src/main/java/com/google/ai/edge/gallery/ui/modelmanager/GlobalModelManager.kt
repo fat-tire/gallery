@@ -97,7 +97,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ai.edge.gallery.R
-import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.data.BuiltInTaskId
 import com.google.ai.edge.gallery.data.DeepLinkSource
 import com.google.ai.edge.gallery.data.GalleryDeepLink
@@ -686,7 +685,6 @@ fun GlobalModelManager(
             onClick = {
               if (selectedTab != ModelManagerTab.MAIN) {
                 Log.d(TAG, "Analytics: button_clicked, event_type=model_manager_tab_main")
-                logButtonClick("model_manager_tab_main")
               }
               selectedTab = ModelManagerTab.MAIN
             },
@@ -707,7 +705,6 @@ fun GlobalModelManager(
                   TAG,
                   "Analytics: button_clicked, event_type=model_manager_tab_supplementary",
                 )
-                logButtonClick("model_manager_tab_supplementary")
               }
               selectedTab = ModelManagerTab.SUPPLEMENTARY
             },

@@ -147,7 +147,6 @@ import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.ui.PlayerView
 import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.common.clearFocusOnKeyboardDismiss
-import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.proto.VideoClip
 import com.google.ai.edge.gallery.proto.VideoMomentProject
 import com.google.ai.edge.gallery.proto.copy
@@ -440,7 +439,7 @@ fun ProjectDetailsScreen(
         // Close button on the left
         IconButton(
           onClick = {
-            logButtonClick("videomomentfinder_project_details_close")
+            
             cleanUp()
           },
           enabled = !isProcessing,
@@ -472,7 +471,7 @@ fun ProjectDetailsScreen(
         val hasSavedMoments = currentProject.savedClipsCount > 0
         IconButton(
           onClick = {
-            logButtonClick("videomomentfinder_open_saved_moments_drawer")
+            
             showSavedMomentsDrawer = true
           },
           enabled = hasSavedMoments,
@@ -711,7 +710,7 @@ private fun AnalysisFailedPanel(onRetryClick: () -> Unit) {
 
     FilledTonalButton(
       onClick = {
-        logButtonClick("videomomentfinder_retry_analysis")
+        
         onRetryClick()
       },
       contentPadding = SMALL_BUTTON_CONTENT_PADDING,
@@ -900,7 +899,7 @@ private fun MomentSearchPanel(
             if (searchQuery.trim().isNotEmpty()) {
               IconButton(
                 onClick = {
-                  logButtonClick("videomomentfinder_clear_search_query")
+                  
                   onSearchQueryChange("")
                   viewModel.clearSearchResults()
                 },
@@ -938,7 +937,7 @@ private fun MomentSearchPanel(
 
         FilledTonalIconButton(
           onClick = {
-            logButtonClick("videomomentfinder_open_config_dialog")
+            
             showConfigDialog = true
           },
           enabled = !uiState.isSearching,
@@ -968,12 +967,44 @@ private fun MomentSearchPanel(
           TopKChip(
             label = pluralStringResource(R.plurals.videomomentfinder_top_results_short, topK, topK),
             onClick = {
-              logButtonClick("videomomentfinder_open_top_k_sheet")
+          //    logButtonClick("videomomentfinder_open_top_k_sheet")
               showTopKSheet = true
             },
           )
         }
       }
+//=======
+//      if (uiState.searchResults.isNotEmpty()) {
+//        // The whole label is the tap target rather than just the number: keeping it as one
+//        // translatable sentence lets other languages reorder it freely.
+//        AssistChip(
+//          onClick = {
+//
+//            showTopKSheet = true
+//          },
+//          label = {
+//            val topK = project.topK.takeIf { it > 0 } ?: DEFAULT_TOP_K
+//            Text(
+//              text =
+//                pluralStringResource(R.plurals.videomomentfinder_showing_top_results, topK, topK)
+//            )
+//          },
+//          trailingIcon = {
+//            Icon(
+//              imageVector = Icons.Rounded.Tune,
+//              contentDescription = null,
+//              modifier = Modifier.size(AssistChipDefaults.IconSize),
+//            )
+//          },
+//          colors =
+//            AssistChipDefaults.assistChipColors(
+//              labelColor = Color.White,
+//              trailingIconContentColor = Color.White,
+//            ),
+//          border = BorderStroke(1.dp, Color.White.copy(alpha = 0.5f)),
+//          modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 12.dp),
+//        )
+//>>>>>>> a19ba60f (Remove firebase analytics/gms code, update libraries/build, target Android 17, & more)
 
       if (uiState.searchResults.isNotEmpty()) {
         // Renders the horizontal scrollable thumbnail list of moments found by the search
@@ -1049,7 +1080,7 @@ private fun MomentSearchPanel(
                     RESULT_THUMBNAIL_SHAPE,
                   )
                   .clickable {
-                    logButtonClick("videomomentfinder_select_search_result")
+                    
                     onResultClick(result)
                   }
             ) {
@@ -1142,7 +1173,7 @@ private fun MomentSearchPanel(
       if (uiState.selectedResultId != null) {
         FilledTonalButton(
           onClick = {
-            logButtonClick("videomomentfinder_save_or_edit_clip")
+            
             onSaveOrEditClipClick()
           },
           modifier =
@@ -1231,7 +1262,7 @@ private fun BoxScope.ScrubberAndControls(
       // Play / Pause toggle button.
       IconButton(
         onClick = {
-          logButtonClick(if (isPlaying) "videomomentfinder_pause" else "videomomentfinder_play")
+          
           onUserPlaybackInteraction()
           if (isPlaying) {
             exoPlayer.pause()
@@ -1267,7 +1298,7 @@ private fun BoxScope.ScrubberAndControls(
       // Mute / Unmute toggle button.
       IconButton(
         onClick = {
-          logButtonClick(if (isMuted) "videomomentfinder_unmute" else "videomomentfinder_mute")
+          
           exoPlayer.volume = if (isMuted) 1f else 0f
         }
       ) {
@@ -1435,7 +1466,7 @@ private fun SavedMomentsDrawer(
         )
         IconButton(
           onClick = {
-            logButtonClick("videomomentfinder_close_saved_moments_drawer")
+            
             onClose()
           },
           modifier = Modifier.size(48.dp),
@@ -1481,7 +1512,7 @@ private fun SavedMomentsDrawer(
             ClipThumbnailCard(
               clip = clip,
               onClick = {
-                logButtonClick("videomomentfinder_open_saved_clip_from_drawer")
+                
                 onClipClick(clip)
               },
               onDelete = { onDeleteClip(clip) },

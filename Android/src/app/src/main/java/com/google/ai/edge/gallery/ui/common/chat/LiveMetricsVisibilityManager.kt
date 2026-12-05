@@ -16,11 +16,7 @@
 
 package com.google.ai.edge.gallery.ui.common.chat
 
-import android.util.Log
 import androidx.annotation.VisibleForTesting
-import com.google.ai.edge.gallery.BUTTON_CLICK_EVENT_LIVE_METRICS_TOGGLE
-import com.google.ai.edge.gallery.ButtonClickAction
-import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.data.DataStoreRepository
 import com.google.ai.edge.gallery.data.Model
 import kotlinx.coroutines.CoroutineDispatcher
@@ -127,17 +123,6 @@ internal class LiveMetricsVisibilityManager(
         writeMutex.withLock { repo.saveShowLiveMetrics(taskId, newVisible) }
       }
     }
-    val action = if (newVisible) ButtonClickAction.TURN_ON else ButtonClickAction.TURN_OFF
-    Log.d(
-      TAG,
-      "Analytics: button_clicked, event_type=$BUTTON_CLICK_EVENT_LIVE_METRICS_TOGGLE, action=${action.id}, capability_name=$taskId, model_id=${model.name}",
-    )
-    logButtonClick(
-      eventType = BUTTON_CLICK_EVENT_LIVE_METRICS_TOGGLE,
-      action = action,
-      capabilityName = taskId,
-      modelId = model.name,
-    )
   }
 
   /**

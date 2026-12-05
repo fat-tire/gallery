@@ -19,7 +19,6 @@ package com.google.ai.edge.gallery.ui.modelmanager
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.data.LanguagePackDownloader
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.ModelDownloadFailureReason
@@ -845,7 +844,6 @@ fun ModelManagerViewModel.createAudioTabActions(task: Task): ConfigAudioTabActio
             TAG,
             "Analytics: button_clicked, event_type=select_asr_model, button_id=$asrId, capability_name=${task.id}",
           )
-          logButtonClick("select_asr_model", buttonId = asrId, capabilityName = task.id)
         }
         ConfigAudioModelSelectionTarget.SystemTts,
         is ConfigAudioModelSelectionTarget.TtsModel -> {
@@ -854,7 +852,6 @@ fun ModelManagerViewModel.createAudioTabActions(task: Task): ConfigAudioTabActio
             TAG,
             "Analytics: button_clicked, event_type=select_tts_model, button_id=$engineId, capability_name=${task.id}",
           )
-          logButtonClick("select_tts_model", buttonId = engineId, capabilityName = task.id)
         }
       }
     },
@@ -872,9 +869,6 @@ fun ModelManagerViewModel.createAudioTabActions(task: Task): ConfigAudioTabActio
         TAG,
         "Analytics: button_clicked, event_type=toggle_auto_play_tts, enabled=$enabled, capability_name=${task.id}",
       )
-      logButtonClick("toggle_auto_play_tts", capabilityName = task.id) {
-        putBoolean("enabled", enabled)
-      }
       setAutoPlayTts(enabled)
     },
     onRestoreDefaults = { restoreAudioDefaults(task) },
